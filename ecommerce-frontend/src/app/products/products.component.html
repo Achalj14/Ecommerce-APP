@@ -1,0 +1,292 @@
+<div class="product-container">
+  <div class="header">
+    <h3>
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 3h18v18H3zM3 9h18M9 21V9"/>
+      </svg>
+      Manage Products
+    </h3>
+  </div>
+
+  <!-- Add/Edit Product -->
+  <!-- Add/Edit Product -->
+<div class="add-section">
+  <h4 class="section-title">
+    {{ isEditing ? 'Edit Product' : 'Add New Product' }}
+  </h4>
+  
+  <!-- Cancel Edit Button (only show when editing) -->
+  <button *ngIf="isEditing" (click)="cancelEdit()" class="btn btn-secondary btn-sm cancel-edit-btn">
+    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M18 6L6 18M6 6l12 12"/>
+    </svg>
+    Cancel Edit
+  </button>
+
+  <div class="form-grid">
+    <div class="form-group">
+      <label>Category</label>
+      <select 
+        *ngIf="!isEditing"
+        [(ngModel)]="newProduct.category_id" 
+        class="form-select"
+      >
+        <option value="">Select Category</option>
+        <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+      </select>
+      <select 
+        *ngIf="isEditing"
+        [(ngModel)]="editingProduct.category_id" 
+        class="form-select"
+      >
+        <option value="">Select Category</option>
+        <option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Product Name</label>
+      <input 
+        *ngIf="!isEditing"
+        type="text" 
+        [(ngModel)]="newProduct.name" 
+        placeholder="Enter product name"
+        class="form-input"
+      />
+      <input 
+        *ngIf="isEditing"
+        type="text" 
+        [(ngModel)]="editingProduct.name" 
+        placeholder="Enter product name"
+        class="form-input"
+      />
+    </div>
+
+    <div class="form-group">
+      <label>Price (₹)</label>
+      <input 
+        *ngIf="!isEditing"
+        type="number" 
+        [(ngModel)]="newProduct.price" 
+        placeholder="0.00"
+        class="form-input"
+      />
+      <input 
+        *ngIf="isEditing"
+        type="number" 
+        [(ngModel)]="editingProduct.price" 
+        placeholder="0.00"
+        class="form-input"
+      />
+    </div>
+
+    <div class="form-group full-width">
+      <label>Image URL</label>
+      <input 
+        *ngIf="!isEditing"
+        type="text" 
+        [(ngModel)]="newProduct.image_url" 
+        placeholder="https://example.com/image.jpg"
+        class="form-input"
+      />
+      <input 
+        *ngIf="isEditing"
+        type="text" 
+        [(ngModel)]="editingProduct.image_url" 
+        placeholder="https://example.com/image.jpg"
+        class="form-input"
+      />
+    </div>
+
+    <div class="form-group full-width">
+      <button 
+        *ngIf="!isEditing"
+        (click)="addProduct()" 
+        class="btn btn-primary"
+      >
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        Add Product
+      </button>
+
+      <button 
+        *ngIf="isEditing"
+        (click)="updateProduct()" 
+        class="btn btn-success"
+      >
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 6L9 17l-5-5"/>
+        </svg>
+        Update Product
+      </button>
+    </div>
+  </div>
+</div>
+
+  <!-- Product List -->
+  <div class="product-list-section">
+    <div class="list-header">
+      <h4 class="section-title">Product List</h4>
+      
+      <!-- Search and Sort Controls -->
+      <div class="controls-wrapper">
+        <!-- Search Bar -->
+        <div class="search-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input 
+            type="text"
+            [value]="searchTerm"
+            (input)="onSearchChange($any($event.target).value)"
+            placeholder="Search by product name..."
+            class="search-input"
+          />
+          <button 
+            *ngIf="searchTerm" 
+            (click)="clearSearch()" 
+            class="clear-btn"
+            aria-label="Clear search"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Sort Dropdown -->
+        <div class="sort-wrapper">
+          <label for="sort-select" class="sort-label">Sort by Price:</label>
+          <select 
+            id="sort-select"
+            [(ngModel)]="sortBy" 
+            (change)="onSortChange(sortBy)"
+            class="sort-select"
+          >
+            <option value="">Default</option>
+            <option value="price_asc">Low to High</option>
+            <option value="price_desc">High to Low</option>
+          </select>
+          <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product List Items -->
+    <ul class="product-list">
+      <li *ngFor="let p of products" class="product-item">
+        <div class="product-info">
+          <div class="product-details">
+            <span class="product-name">{{ p.name }}</span>
+            <span class="product-category">{{ p.category_name || 'No Category' }}</span>
+          </div>
+          <div class="product-price-actions">
+            <span class="product-price">₹{{ p.price }}</span>
+            <div class="action-buttons">
+              <button (click)="editProduct(p)" class="btn btn-edit btn-sm">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+                Edit
+              </button>
+              <button (click)="deleteProduct(p.id)" class="btn btn-danger btn-sm">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                </svg>
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </li>
+      
+      <!-- Empty State -->
+      <li *ngIf="products.length === 0" class="empty-state">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 6v6M12 16h.01"/>
+        </svg>
+        <p>{{ searchTerm ? 'No products found matching "' + searchTerm + '"' : 'No products available' }}</p>
+      </li>
+    </ul>
+
+    <!-- Pagination -->
+    <div class="pagination">
+      <button (click)="prevPage()" [disabled]="page <= 1" class="btn btn-secondary btn-sm">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+        Previous
+      </button>
+      <span class="page-info">Page {{ page }} of {{ Math.ceil(total / limit) || 1 }}</span>
+      <button (click)="nextPage()" [disabled]="page * limit >= total" class="btn btn-secondary btn-sm">
+        Next
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bulk Upload -->
+  <div class="bulk-section">
+    <h4 class="section-title">
+      <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+      </svg>
+      Bulk Upload Products
+    </h4>
+    <div class="upload-area">
+      <input 
+        type="file" 
+        (change)="onFileChange($event)" 
+        id="file-upload"
+        class="file-input"
+        accept=".csv"
+      />
+      <label for="file-upload" class="file-label">
+        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5-5 5 5M12 5v12"/>
+        </svg>
+        <span>Choose CSV File</span>
+      </label>
+      <button (click)="uploadCSV()" class="btn btn-success">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+        </svg>
+        Upload CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- Report Download -->
+  <div class="report-section">
+    <h4 class="section-title">
+      <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+      </svg>
+      Download Reports
+    </h4>
+    <div class="report-buttons">
+      <button (click)="downloadReport('csv')" class="btn btn-outline">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+          <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+        </svg>
+        Download CSV
+      </button>
+      <button (click)="downloadReport('xlsx')" class="btn btn-outline">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+          <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+        </svg>
+        Download Excel
+      </button>
+    </div>
+  </div>
+</div>
